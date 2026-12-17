@@ -3,11 +3,16 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs";
+    rr = {
+      url = "github:rr-debugger/rr";
+      flake = false;
+    };
   };
 
-  outputs = { self, nixpkgs }:
+  outputs = { self, nixpkgs, rr }:
     let
       pkgs = nixpkgs.legacyPackages.x86_64-linux;
+      rrLatest = pkgs.rr.overrideAttrs { src = rr; };
     in {
 
       packages.x86_64-linux.default =
@@ -21,7 +26,7 @@
         };
 
       devShell.x86_64-linux = pkgs.mkShell {
-        buildInputs = with pkgs; [ gdb rr ];
+        buildInputs = [ pkgs.gdb rrLatest ];
       };
     };
 }
